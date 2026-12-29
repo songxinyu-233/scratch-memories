@@ -81,6 +81,18 @@ svg {
   display: block;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .noscript {
   position: fixed;
   inset: 0;
@@ -242,6 +254,32 @@ svg {
 .scratch-canvas {
   cursor: crosshair;
   touch-action: none;
+}
+
+.finale-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.artboard.is-finale .scratch-canvas {
+  cursor: default;
+}
+
+.artboard.is-finale .finale-layer {
+  animation: finale-flash 0.46s ease-in-out 4;
+}
+
+@keyframes finale-flash {
+  0%, 100% { filter: brightness(1) saturate(1); }
+  12%, 38%, 64% { filter: brightness(2.15) saturate(1.14); }
+  25%, 50%, 76% { filter: brightness(1.06) saturate(1.02); }
 }
 
 .artboard-loading {
@@ -810,6 +848,10 @@ svg {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+
+  .artboard.is-finale .finale-layer {
+    animation: none;
+  }
 }
 </style>
 </head>
@@ -840,6 +882,7 @@ svg {
       <div class="artboard" id="artboard" hidden>
         <img class="base-image" id="baseImage" alt="" draggable="false" aria-hidden="true">
         <canvas class="scratch-canvas" id="scratchCanvas" role="img" aria-label="刮画板，请在黑色涂层上用指尖或鼠标刮擦"></canvas>
+        <canvas class="finale-layer" id="finaleCanvas" role="img" aria-label="极品角色：苏家大小姐" aria-hidden="true" hidden></canvas>
         <div class="artboard-loading" id="artboardLoading" aria-hidden="true">
           <span class="spinner" aria-hidden="true"></span>
           <span id="artboardLoadingText">正在换一张底片…</span>
@@ -908,6 +951,7 @@ svg {
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="finaleAnnounce" role="status" aria-live="assertive"></div>
 
   <div class="modal" id="helpModal" hidden>
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -920,7 +964,7 @@ svg {
         </button>
       </div>
       <ol class="steps">
-        <li>用指尖在黑色涂层上轻轻刮擦，底下的照片就会慢慢露出来。</li>
+        <li>用指尖在黑色涂层上轻轻刮擦，底下的照片就会慢慢露出来；刮开超过 50% 会自动揭晓完整底片，并闪出金色标题「极品角色：苏家大小姐」。</li>
         <li>下方可随时切换细 / 中 / 粗画笔；画错了用「撤销」「重做」多步回退（步数随底片大小自动调整）。</li>
         <li>「换底片」会随机换一张并重置涂层，不会连续出现同一张。</li>
         <li>「保存 / 分享」按当前画面生成 JPG；手机优先调起系统分享，不支持时自动下载。</li>
@@ -980,6 +1024,8 @@ svg {
   var LOAD_TIMEOUT = 15000;        // 单张底片加载超时
   var SWITCH_DEBOUNCE = 140;       // 换底片防抖
   var EXPORT_BG = '#0f0d0b';       // 圆角外露出的页面底色
+  var FINALE_THRESHOLD = 50;       // 刮开超过 50% 自动揭晓完整底片
+  var FINALE_TEXT = '极品角色：苏家大小姐';
   var TAU = Math.PI * 2;
   var SERIF = '"Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif';
   var SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
@@ -991,6 +1037,8 @@ svg {
     artboard: document.getElementById('artboard'),
     baseImage: document.getElementById('baseImage'),
     canvas: document.getElementById('scratchCanvas'),
+    finaleCanvas: document.getElementById('finaleCanvas'),
+    finaleAnnounce: document.getElementById('finaleAnnounce'),
     artboardLoading: document.getElementById('artboardLoading'),
     artboardLoadingText: document.getElementById('artboardLoadingText'),
     stageStatus: document.getElementById('stageStatus'),
@@ -1019,6 +1067,7 @@ svg {
 
   var canvas = els.canvas;
   var ctx = null;
+  var finaleCtx = null;
   var sampleCanvas = null;
   var sampleCtx = null;
   var dabCounter = 0;
@@ -1033,6 +1082,7 @@ svg {
     exporting: false,
     drawing: false,
     restoring: false,
+    finaleActive: false,
     activePointer: null,
     lastPoint: null,
     strokeDirty: false,
@@ -1415,6 +1465,272 @@ svg {
     ctx.restore();
   }
 
+  // ---------- 刮开超过 50%：自动揭晓 + 金粉闪光 + 金色标题 ----------
+
+  function drawFourPointStar(g, x, y, outer, inner, points, rotation) {
+    g.beginPath();
+    var step = Math.PI / points;
+    for (var i = 0; i < points * 2; i++) {
+      var radius = i % 2 === 0 ? outer : inner;
+      var angle = rotation + i * step;
+      var px = x + Math.cos(angle) * radius;
+      var py = y + Math.sin(angle) * radius;
+      if (i === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.closePath();
+  }
+
+  function drawFinaleStar(g, x, y, outer, color, alpha, rotation, points) {
+    g.save();
+    g.globalAlpha = alpha;
+    g.fillStyle = color;
+    if (outer > state.width * 0.012) {
+      g.shadowColor = 'rgba(255, 189, 82, 0.9)';
+      g.shadowBlur = outer * 1.1;
+    }
+    drawFourPointStar(g, x, y, outer, outer * 0.18, points, rotation);
+    g.fill();
+    g.restore();
+  }
+
+  function drawFinaleScene() {
+    if (!finaleCtx) return;
+    var W = state.width;
+    var H = state.height;
+    var min = Math.min(W, H);
+    var g = finaleCtx;
+
+    g.save();
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, W, H);
+
+    var rng = mulberry32((((state.photoIndex + 1) * 2654435761) ^ 0x9e3779b9) >>> 0);
+    var cx = W / 2;
+    var captionY = H * 0.865;
+    var maxTextWidth = W * 0.9;
+    var fontSize = Math.min(min * 0.105, maxTextWidth / 10.4);
+    g.font = '800 ' + fontSize + 'px ' + SANS;
+    var measured = g.measureText(FINALE_TEXT).width;
+    if (measured > maxTextWidth) {
+      fontSize *= maxTextWidth / Math.max(1, measured);
+      g.font = '800 ' + fontSize + 'px ' + SANS;
+    }
+
+    var captionZoneTop = captionY - fontSize * 2.0;
+    var captionZoneBottom = captionY + fontSize * 0.95;
+    var inCaptionZone = function (x, y) {
+      return y > captionZoneTop && y < captionZoneBottom;
+    };
+    // 给常见的人像主体留出相对干净的区域，避免星点压在眼睛/脸上
+    var inPortraitCenter = function (x, y) {
+      var nx = (x - W * 0.5) / (W * 0.29);
+      var ny = (y - H * 0.43) / (H * 0.26);
+      return nx * nx + ny * ny < 1;
+    };
+
+    // 标题背后的柔和暗晕：只压暗标题附近，整张底片仍然完整露出
+    var halo = g.createRadialGradient(cx, captionY, fontSize * 0.15, cx, captionY, Math.max(W * 0.58, fontSize * 5));
+    halo.addColorStop(0, 'rgba(7, 4, 2, 0.34)');
+    halo.addColorStop(0.5, 'rgba(7, 4, 2, 0.19)');
+    halo.addColorStop(1, 'rgba(7, 4, 2, 0)');
+    g.fillStyle = halo;
+    g.fillRect(0, 0, W, H);
+
+    var golds = ['rgb(255, 246, 220)', 'rgb(255, 223, 148)', 'rgb(255, 198, 92)'];
+
+    // 几颗固定的大星，让四个角落和上方有明确的“爆闪”亮点
+    var fixedStars = [
+      [0.085, 0.12, 0.052],
+      [0.91, 0.15, 0.046],
+      [0.88, 0.62, 0.028],
+      [0.12, 0.58, 0.024],
+      [0.69, 0.07, 0.024],
+      [0.32, 0.08, 0.02]
+    ];
+    for (var fs = 0; fs < fixedStars.length; fs++) {
+      var fx = fixedStars[fs][0] * W;
+      var fy = fixedStars[fs][1] * H;
+      if (inCaptionZone(fx, fy)) continue;
+      drawFinaleStar(g, fx, fy, min * fixedStars[fs][2], golds[fs % golds.length], 0.92, rng() * TAU, 4);
+    }
+
+    // 随机分布的大星、中星、小光点
+    var added = 0;
+    var attempts = 0;
+    while (added < 3 && attempts < 80) {
+      attempts++;
+      var lx = (0.06 + rng() * 0.88) * W;
+      var ly = (0.07 + rng() * 0.6) * H;
+      if (inCaptionZone(lx, ly) || inPortraitCenter(lx, ly)) continue;
+      drawFinaleStar(g, lx, ly, min * (0.018 + rng() * 0.022), golds[Math.floor(rng() * 3)], 0.7 + rng() * 0.27, rng() * TAU, 4);
+      added++;
+    }
+
+    var medium = 0;
+    attempts = 0;
+    while (medium < 26 && attempts < 220) {
+      attempts++;
+      var mx = (0.03 + rng() * 0.94) * W;
+      var my = (0.05 + rng() * 0.7) * H;
+      if (inCaptionZone(mx, my) || inPortraitCenter(mx, my)) continue;
+      drawFinaleStar(g, mx, my, min * (0.007 + rng() * 0.013), golds[Math.floor(rng() * 3)], 0.45 + rng() * 0.45, rng() * TAU, 4);
+      medium++;
+    }
+
+    var dots = 0;
+    attempts = 0;
+    while (dots < 56 && attempts < 300) {
+      attempts++;
+      var dx = (0.015 + rng() * 0.97) * W;
+      var dy = (0.02 + rng() * 0.76) * H;
+      if (inCaptionZone(dx, dy) || inPortraitCenter(dx, dy)) continue;
+      var dotR = Math.max(1, min * (0.0025 + rng() * 0.0042));
+      g.save();
+      g.globalAlpha = 0.4 + rng() * 0.48;
+      g.fillStyle = golds[Math.floor(rng() * 3)];
+      if (dotR > min * 0.0045) {
+        g.shadowColor = 'rgba(255, 193, 88, 0.8)';
+        g.shadowBlur = dotR * 1.3;
+      }
+      g.beginPath();
+      g.arc(dx, dy, dotR, 0, TAU);
+      g.fill();
+      g.restore();
+      dots++;
+    }
+
+    // 标题上方的金色装饰线 + 小星
+    var ornamentY = captionY - fontSize * 1.3;
+    var half = Math.min(W * 0.29, fontSize * 2.4);
+    var gap = fontSize * 0.62;
+    g.save();
+    g.strokeStyle = 'rgba(255, 216, 139, 0.8)';
+    g.lineWidth = Math.max(1.2, min * 0.0015);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(cx - half, ornamentY);
+    g.lineTo(cx - gap, ornamentY);
+    g.moveTo(cx + gap, ornamentY);
+    g.lineTo(cx + half, ornamentY);
+    g.stroke();
+    g.fillStyle = 'rgba(255, 227, 160, 0.95)';
+    g.shadowColor = 'rgba(255, 187, 78, 0.85)';
+    g.shadowBlur = fontSize * 0.25;
+    drawFourPointStar(g, cx, ornamentY, fontSize * 0.3, fontSize * 0.06, 4, 0);
+    g.fill();
+    g.restore();
+    drawFinaleStar(g, cx - half - fontSize * 0.22, ornamentY, fontSize * 0.1, golds[0], 1, 0, 4);
+    drawFinaleStar(g, cx + half + fontSize * 0.22, ornamentY, fontSize * 0.1, golds[0], 1, 0, 4);
+
+    // 金色加粗标题：先描深色边，再填充金色渐变并加发光
+    g.save();
+    g.font = '800 ' + fontSize + 'px ' + SANS;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(28, 16, 6, 0.94)';
+    g.lineWidth = Math.max(2, fontSize * 0.115);
+    g.strokeText(FINALE_TEXT, cx, captionY);
+
+    var grad = g.createLinearGradient(0, captionY - fontSize * 0.55, 0, captionY + fontSize * 0.55);
+    grad.addColorStop(0, '#fff7d6');
+    grad.addColorStop(0.36, '#ffe19c');
+    grad.addColorStop(0.7, '#f3b956');
+    grad.addColorStop(1, '#c9862e');
+    g.fillStyle = grad;
+    g.shadowColor = 'rgba(255, 185, 72, 0.82)';
+    g.shadowBlur = fontSize * 0.22;
+    g.shadowOffsetY = fontSize * 0.04;
+    g.fillText(FINALE_TEXT, cx, captionY);
+    g.restore();
+
+    // 标题下方的收束细线
+    var underY = captionY + fontSize * 0.83;
+    g.save();
+    g.strokeStyle = 'rgba(255, 216, 139, 0.42)';
+    g.lineWidth = Math.max(1, min * 0.0011);
+    g.lineCap = 'round';
+    var halfUnder = Math.min(W * 0.26, fontSize * 1.9);
+    var gapUnder = fontSize * 0.34;
+    g.beginPath();
+    g.moveTo(cx - halfUnder, underY);
+    g.lineTo(cx - gapUnder, underY);
+    g.moveTo(cx + gapUnder, underY);
+    g.lineTo(cx + halfUnder, underY);
+    g.stroke();
+    g.restore();
+
+    g.restore();
+  }
+
+  function clearFinaleLayer() {
+    els.artboard.classList.remove('is-finale');
+    els.finaleCanvas.hidden = true;
+    els.finaleCanvas.setAttribute('aria-hidden', 'true');
+    if (finaleCtx) {
+      finaleCtx.save();
+      finaleCtx.globalCompositeOperation = 'source-over';
+      finaleCtx.globalAlpha = 1;
+      finaleCtx.clearRect(0, 0, els.finaleCanvas.width, els.finaleCanvas.height);
+      finaleCtx.restore();
+    }
+    els.finaleAnnounce.textContent = '';
+  }
+
+  function stopFinale() {
+    state.finaleActive = false;
+    clearFinaleLayer();
+  }
+
+  function startFinale() {
+    if (state.finaleActive) return;
+    state.finaleActive = true;
+    state.progress = 100;
+
+    // 直接抹掉剩余涂层，完整露出底片
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, state.width, state.height);
+    ctx.restore();
+
+    drawFinaleScene();
+    els.finaleCanvas.hidden = false;
+    els.finaleCanvas.setAttribute('aria-hidden', 'false');
+    els.artboard.classList.add('is-finale');
+    els.finaleAnnounce.textContent = '';
+    window.setTimeout(function () {
+      if (state.finaleActive) els.finaleAnnounce.textContent = FINALE_TEXT;
+    }, 80);
+
+    updateMeta();
+    syncControls();
+  }
+
+  function settleRevealState() {
+    var progress = computeProgress();
+    if (progress > FINALE_THRESHOLD) {
+      if (!state.finaleActive || progress < 100) {
+        if (state.finaleActive) {
+          state.finaleActive = false;
+          clearFinaleLayer();
+        }
+        startFinale();
+      } else {
+        state.progress = 100;
+        updateMeta();
+        syncControls();
+      }
+      return;
+    }
+    if (state.finaleActive) stopFinale();
+    state.progress = progress;
+    updateMeta();
+    syncControls();
+  }
+
   // ---------- 撤销 / 重做（离屏画布快照栈） ----------
 
   function releaseSnapshot(snapshot) {
@@ -1499,8 +1815,7 @@ svg {
     try {
       state.historyIndex -= 1;
       applyHistorySnapshot();
-      state.progress = computeProgress();
-      updateMeta();
+      settleRevealState();
     } catch (err) {
       console.warn('撤销失败', err);
       showToast('撤销失败，请再试一次');
@@ -1516,8 +1831,7 @@ svg {
     try {
       state.historyIndex += 1;
       applyHistorySnapshot();
-      state.progress = computeProgress();
-      updateMeta();
+      settleRevealState();
     } catch (err) {
       console.warn('重做失败', err);
       showToast('重做失败，请再试一次');
@@ -1557,11 +1871,6 @@ svg {
     return Math.round((clear / (sw * sh)) * 100);
   }
 
-  function updateProgress() {
-    state.progress = computeProgress();
-    updateMeta();
-  }
-
   function updateMeta() {
     if (state.photoIndex < 0) return;
     var text = '第 ' + (state.photoIndex + 1) + ' / ' + PHOTOS.length +
@@ -1587,7 +1896,7 @@ svg {
     els.exportLabel.textContent = state.exporting ? '生成中…' : '保存 / 分享';
 
     for (var i = 0; i < els.brushButtons.length; i++) {
-      els.brushButtons[i].disabled = !state.ready || state.switching;
+      els.brushButtons[i].disabled = !state.ready || state.switching || state.finaleActive;
     }
   }
 
@@ -1656,6 +1965,9 @@ svg {
     var width = Math.max(1, Math.round(natW * scale));
     var height = Math.max(1, Math.round(natH * scale));
 
+    // 换底片时收起上一张的揭晓特效
+    stopFinale();
+
     // 先释放旧照片的历史与笔刷缓存，再改动画布尺寸
     clearHistory();
     state.stampSets.clear();
@@ -1666,6 +1978,8 @@ svg {
 
     canvas.width = width;
     canvas.height = height;
+    els.finaleCanvas.width = width;
+    els.finaleCanvas.height = height;
 
     // 直接把已解码完成的 Image 换进 DOM，避免旧底片残留一帧
     img.id = 'baseImage';
@@ -1835,7 +2149,7 @@ svg {
   }
 
   function beginStroke(pointerKey, clientX, clientY) {
-    if (!state.ready || state.switching || state.exporting || state.restoring || state.drawing) {
+    if (!state.ready || state.switching || state.exporting || state.restoring || state.drawing || state.finaleActive) {
       return false;
     }
     if (!ctx) return false;
@@ -1900,7 +2214,7 @@ svg {
 
     if (state.strokeDirty) {
       pushHistory();
-      updateProgress();
+      settleRevealState();
     }
     state.strokeDirty = false;
     syncControls();
@@ -2199,6 +2513,7 @@ svg {
 
     // 当前刮开状态（透明处露出底图，未刮开处保持黑层）
     g.drawImage(canvas, 0, 0);
+    if (state.finaleActive) g.drawImage(els.finaleCanvas, 0, 0);
     g.restore();
 
     return out;
@@ -2408,7 +2723,7 @@ svg {
   }
 
   function init() {
-    var required = ['app', 'stage', 'artboard', 'baseImage', 'canvas', 'stageStatus', 'switchBtn',
+    var required = ['app', 'stage', 'artboard', 'baseImage', 'canvas', 'finaleCanvas', 'finaleAnnounce', 'stageStatus', 'switchBtn',
       'undoBtn', 'redoBtn', 'exportBtn', 'exportLabel', 'helpBtn', 'helpModal', 'saveModal',
       'toast', 'helpCloseX', 'helpCloseBtn', 'saveCloseX', 'saveCloseBtn', 'saveAgainBtn',
       'savePreview', 'artboardLoading', 'artboardLoadingText', 'stageSpinner', 'stageTitle',
@@ -2421,6 +2736,9 @@ svg {
     if (!ctx) throw new Error('CANVAS_UNSUPPORTED');
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
+
+    finaleCtx = els.finaleCanvas.getContext('2d');
+    if (!finaleCtx) throw new Error('FINALE_CANVAS_UNSUPPORTED');
 
     sampleCanvas = document.createElement('canvas');
     sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
