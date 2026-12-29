@@ -3,27 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0f0d0b">
+  <meta name="theme-color" content="#f2eee5">
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="传统刮刮画：用手指刮开黑色涂层，露出藏在下面的照片，可调画笔、撤销重做、随机换底片并保存 JPG。">
   <title>刮开扎啤 · 传统刮刮画</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0d0b'/%3E%3Crect x='9' y='9' width='46' height='46' rx='9' fill='none' stroke='%23d8b27a' stroke-width='3'/%3E%3Cpath d='M20 23h24M32 23v25M23 35h18' stroke='%23f2d5a3' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316140f'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='serif' font-size='38' font-weight='700' fill='%23f2eee5'%3E%E5%88%AE%3C/text%3E%3C/svg%3E">
   <style>:root {
-  color-scheme: dark;
-  --bg: #0f0d0b;
-  --bg-top: #15110d;
-  --text: #f4ead9;
-  --muted: rgba(244, 234, 217, 0.58);
-  --gold: #d8b27a;
-  --gold-bright: #f2d5a3;
-  --line: rgba(232, 203, 158, 0.15);
-  --line-strong: rgba(232, 203, 158, 0.28);
-  --control: rgba(255, 255, 255, 0.045);
-  --control-hover: rgba(255, 255, 255, 0.085);
-  --radius: 14px;
+  color-scheme: light;
+  --paper: #f2eee5;
+  --plate: #0b0a09;
+  --ink: #16140f;
+  --ink-soft: #554f45;
+  --muted: #7d7468;
+  --rule: rgba(22, 20, 15, 0.2);
+  --rule-strong: rgba(22, 20, 15, 0.52);
+  --accent: #a33122;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
   --serif: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
 }
@@ -40,7 +37,7 @@
 html {
   height: 100%;
   overflow: hidden;
-  background: var(--bg);
+  background: var(--paper);
 }
 
 body {
@@ -50,7 +47,7 @@ body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  color: var(--text);
+  color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
@@ -58,27 +55,26 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  background:
-    radial-gradient(120% 70% at 50% -12%, rgba(218, 173, 106, 0.13), transparent 58%),
-    radial-gradient(90% 65% at 105% 105%, rgba(122, 89, 49, 0.12), transparent 62%),
-    linear-gradient(160deg, #14110d 0%, #0f0d0b 48%, #0b0908 100%);
+  background: var(--paper);
 }
 
 button {
   -webkit-appearance: none;
   appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   font: inherit;
   color: inherit;
+  background: none;
   touch-action: manipulation;
+  cursor: pointer;
 }
 
 button:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 2px;
-}
-
-svg {
-  display: block;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 
 .sr-only {
@@ -100,10 +96,34 @@ svg {
   display: grid;
   place-items: center;
   padding: 24px;
-  color: var(--text);
-  font-size: 15px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 22px;
   text-align: center;
-  background: var(--bg);
+  background: var(--paper);
+}
+
+.text-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.text-btn:hover,
+.text-btn:active {
+  color: var(--accent);
 }
 
 .app {
@@ -116,121 +136,96 @@ svg {
   height: 100vh;
   height: 100dvh;
   margin: 0 auto;
-  padding-top: calc(10px + env(safe-area-inset-top));
-  padding-right: 14px;
-  padding-bottom: calc(10px + env(safe-area-inset-bottom));
-  padding-left: 14px;
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-right: 20px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  padding-left: 20px;
 }
 
-/* ---------- 顶部 ---------- */
+/* ---------- 页首 ---------- */
 
 .topbar {
   display: flex;
   flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
 }
 
-.brand {
+.masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.kicker-row {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-width: 0;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
 }
 
-.seal {
-  display: grid;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid rgba(216, 178, 122, 0.52);
-  border-radius: 9px;
-  color: var(--gold-bright);
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1;
-  background: linear-gradient(145deg, rgba(216, 178, 122, 0.17), rgba(216, 178, 122, 0.035));
-  box-shadow: inset 0 0 0 2px rgba(15, 13, 11, 0.6), 0 2px 14px rgba(0, 0, 0, 0.28);
-}
-
-.brand-text {
-  min-width: 0;
-}
-
-.brand-text h1 {
+.kicker {
   margin: 0;
-  color: #f8ecd8;
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.15;
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.23em;
+  line-height: 1.2;
   white-space: nowrap;
+}
+
+h1 {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(44px, 12vw, 64px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+h1 span {
+  display: inline;
+}
+
+.deck {
+  display: none;
 }
 
 .meta {
-  margin: 3px 0 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 11px;
+  margin: 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--rule-strong);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.035em;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
 }
 
-.icon-btn {
-  display: grid;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  color: var(--gold-bright);
-  background: var(--control);
-  cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
-}
-
-.icon-btn svg {
-  width: 21px;
-  height: 21px;
-}
-
-.icon-btn:not(:disabled):active {
-  transform: scale(0.94);
-  background: var(--control-hover);
-}
-
-/* ---------- 画布舞台 ---------- */
+/* ---------- 刮画板 ---------- */
 
 .stage {
   position: relative;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 0;
-  padding: 6px 0 10px;
+  padding: 10px 0 12px;
 }
 
 .artboard {
   position: relative;
   flex: 0 0 auto;
   overflow: hidden;
-  border-radius: var(--radius);
-  background: #0b0a09;
-  box-shadow:
-    0 24px 54px rgba(0, 0, 0, 0.55),
-    0 4px 14px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(232, 203, 158, 0.16);
+  background: var(--plate);
   touch-action: none;
   -webkit-user-drag: none;
 }
@@ -245,9 +240,9 @@ svg {
 }
 
 .base-image {
+  background: var(--plate);
   object-fit: contain;
   pointer-events: none;
-  background: #0b0a09;
   -webkit-user-drag: none;
 }
 
@@ -277,9 +272,8 @@ svg {
 }
 
 @keyframes finale-flash {
-  0%, 100% { filter: brightness(1) saturate(1); }
-  12%, 38%, 64% { filter: brightness(2.15) saturate(1.14); }
-  25%, 50%, 76% { filter: brightness(1.06) saturate(1.02); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.12; }
 }
 
 .artboard-loading {
@@ -287,557 +281,662 @@ svg {
   inset: 0;
   z-index: 3;
   display: none;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 11px;
-  padding: 16px;
-  color: #ead7ba;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: clamp(14px, 3.5%, 26px);
+  color: var(--paper);
+  font-family: var(--sans);
   font-size: 12px;
   letter-spacing: 0.06em;
-  text-align: center;
-  background: rgba(8, 7, 6, 0.68);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
+  line-height: 1.6;
+  background: var(--plate);
 }
 
 .artboard.is-loading .artboard-loading {
   display: flex;
 }
 
-.spinner {
-  display: block;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(231, 196, 141, 0.22);
-  border-top-color: var(--gold-bright);
-  border-radius: 50%;
-  animation: spin 0.85s linear infinite;
-}
-
-.stage-status .spinner {
-  width: 28px;
-  height: 28px;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
 .stage-status {
   display: flex;
-  align-items: center;
   flex-direction: column;
-  justify-content: center;
-  gap: 10px;
+  align-items: flex-start;
+  align-self: flex-start;
   width: 100%;
-  max-width: 320px;
-  padding: 24px 12px;
-  text-align: center;
+  max-width: 360px;
+  margin: 0 auto 0 0;
+  padding: clamp(8px, 4vh, 48px) 0 0;
+  text-align: left;
+  gap: 10px;
 }
 
 .status-title {
-  margin: 2px 0 0;
-  color: var(--text);
+  margin: 0;
+  color: var(--ink);
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
 }
 
 .status-text {
   margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.75;
+  color: var(--ink-soft);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  line-height: 1.8;
 }
 
 .status-btn {
-  height: 42px;
-  margin-top: 6px;
-  padding: 0 24px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  color: var(--gold-bright);
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: 13px;
-  background: linear-gradient(180deg, rgba(216, 178, 122, 0.16), rgba(216, 178, 122, 0.05));
-  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
 }
 
-/* ---------- 底部工具 ---------- */
+.status-btn:hover,
+.status-btn:active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- 工具区 ---------- */
 
 .controls {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 9px;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .action-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 0;
-  height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: var(--text);
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.028));
-  cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, transform 0.1s ease;
-}
-
-.btn svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  opacity: 0.9;
-}
-
-.btn:not(:disabled):active {
-  transform: translateY(1px);
-  background: var(--control-hover);
-}
-
-.btn:disabled {
-  opacity: 0.34;
-  cursor: not-allowed;
-}
-
-.switch-btn {
-  border-color: rgba(216, 178, 122, 0.3);
-  color: var(--gold-bright);
-  background: linear-gradient(180deg, rgba(216, 178, 122, 0.135), rgba(216, 178, 122, 0.045));
-}
-
-.switch-btn[aria-busy="true"] svg {
-  animation: spin 0.85s linear infinite;
+  gap: 24px;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--rule);
 }
 
 .tool-row {
   display: flex;
-  align-items: stretch;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.btn:not(:disabled):hover,
+.btn:not(:disabled):active {
+  color: var(--accent);
+}
+
+.btn:disabled {
+  color: rgba(22, 20, 15, 0.26);
+  cursor: default;
+}
+
+.switch-btn {
+  font-weight: 600;
 }
 
 .brush-picker {
   display: flex;
-  flex: none;
   align-items: center;
-  gap: 2px;
-  height: 48px;
-  padding: 1px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.035);
 }
 
 .brush-label {
-  padding: 0 5px 0 6px;
+  margin-right: 8px;
   color: var(--muted);
+  font-family: var(--sans);
   font-size: 11px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.16em;
+  line-height: 1;
   white-space: nowrap;
 }
 
 .brush {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   min-width: 44px;
   height: 44px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 11px;
+  padding: 0 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
-  background: transparent;
-  cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, opacity 0.16s ease;
 }
-
-.brush-dot {
-  display: block;
-  flex: none;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.brush[data-brush="0"] .brush-dot { width: 6px; height: 6px; }
-.brush[data-brush="1"] .brush-dot { width: 10px; height: 10px; }
-.brush[data-brush="2"] .brush-dot { width: 14px; height: 14px; }
 
 .brush[aria-pressed="true"] {
-  color: var(--gold-bright);
-  background: linear-gradient(180deg, rgba(216, 178, 122, 0.24), rgba(216, 178, 122, 0.09));
-  box-shadow: inset 0 0 0 1px rgba(216, 178, 122, 0.32);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.brush[aria-pressed="true"]::after {
+  position: absolute;
+  right: 7px;
+  bottom: 8px;
+  left: 7px;
+  height: 1px;
+  background: var(--accent);
+  content: "";
 }
 
 .brush:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  color: rgba(22, 20, 15, 0.25);
+  cursor: default;
+}
+
+.brush:disabled::after {
+  display: none;
 }
 
 .export-btn {
-  display: flex;
-  flex: 1 1 auto;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  height: 48px;
-  padding: 0 10px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 13px;
-  color: #231a0f;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
   white-space: nowrap;
-  background: linear-gradient(135deg, #f0d3a3 0%, #d5ac70 55%, #c08f51 100%);
-  box-shadow: 0 9px 24px rgba(190, 140, 72, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36);
-  cursor: pointer;
-  transition: filter 0.16s ease, opacity 0.16s ease, transform 0.1s ease;
+  background: var(--ink);
 }
 
-.export-btn svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-}
-
-.export-btn span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+.export-btn:not(:disabled):hover,
 .export-btn:not(:disabled):active {
-  transform: translateY(1px);
-  filter: brightness(0.96);
+  color: var(--paper);
+  background: var(--accent);
 }
 
 .export-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  box-shadow: none;
+  opacity: 0.3;
+  cursor: default;
 }
 
-/* ---------- 轻提示 ---------- */
+/* ---------- 状态提示 ---------- */
 
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: calc(120px + env(safe-area-inset-bottom));
+  bottom: calc(112px + env(safe-area-inset-bottom));
+  left: 20px;
   z-index: 110;
-  width: max-content;
-  max-width: min(92vw, 460px);
-  padding: 10px 15px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: #f4e8d6;
+  max-width: min(calc(100vw - 40px), 420px);
+  padding: 10px 14px;
+  color: var(--paper);
+  font-family: var(--sans);
   font-size: 12px;
-  line-height: 1.55;
-  text-align: center;
-  background: rgba(29, 23, 17, 0.96);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  text-align: left;
+  background: var(--ink);
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 8px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.16s linear;
 }
 
 .toast.show {
   opacity: 1;
-  transform: translate(-50%, 0);
 }
 
-/* ---------- 弹层 ---------- */
+/* ---------- 说明与导出页 ---------- */
 
 .modal {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0;
-  background: rgba(4, 3, 2, 0.68);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper);
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sheet {
-  width: min(100%, 540px);
-  max-height: 88vh;
-  max-height: 88dvh;
-  padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 22px 22px 0 0;
-  color: var(--text);
-  background: linear-gradient(180deg, #221c16 0%, #17130f 100%);
-  box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.58);
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  animation: sheet-in 0.24s ease-out;
-}
-
-@keyframes sheet-in {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1240px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding-top: calc(22px + env(safe-area-inset-top));
+  padding-right: 20px;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  padding-left: 20px;
 }
 
 .sheet-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule-strong);
 }
 
-.sheet-head h2 {
+.sheet-heading {
+  min-width: 0;
+}
+
+.sheet-heading .kicker {
+  margin-bottom: 8px;
+}
+
+.sheet-heading h2 {
   margin: 0;
-  color: #f8ecd8;
+  color: var(--ink);
   font-family: var(--serif);
-  font-size: 21px;
+  font-size: clamp(30px, 4vw, 54px);
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
 }
 
 .close-btn {
-  display: grid;
   flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  color: var(--text);
-  background: var(--control);
-  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0 0 16px;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-align: right;
+  white-space: nowrap;
 }
 
-.close-btn svg {
-  width: 18px;
-  height: 18px;
+.close-btn:hover,
+.close-btn:active {
+  color: var(--accent);
+}
+
+.help-grid,
+.save-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 20px;
+}
+
+.help-grid {
+  gap: 22px;
 }
 
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 0;
-  color: rgba(244, 234, 217, 0.86);
-  font-size: 13px;
-  line-height: 1.75;
   list-style: none;
   counter-reset: step;
 }
 
 .steps li {
-  position: relative;
-  padding-left: 30px;
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  line-height: 1.85;
   counter-increment: step;
 }
 
 .steps li::before {
-  position: absolute;
-  top: 2px;
-  left: 0;
-  display: grid;
-  width: 21px;
-  height: 21px;
-  place-items: center;
-  border: 1px solid rgba(216, 178, 122, 0.36);
-  border-radius: 50%;
-  color: var(--gold-bright);
-  font-size: 10px;
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
   line-height: 1;
-  content: counter(step);
-  background: rgba(216, 178, 122, 0.08);
+  content: counter(step, decimal-leading-zero);
 }
 
-.tip-box {
-  margin-top: 18px;
-  padding: 12px 14px;
-  border: 1px solid rgba(232, 203, 158, 0.12);
-  border-radius: 13px;
-  color: rgba(244, 234, 217, 0.7);
-  font-size: 12px;
-  line-height: 1.75;
-  background: rgba(255, 255, 255, 0.035);
+.steps li:last-child {
+  border-bottom: 0;
 }
 
-.tip-box strong {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--gold-bright);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+.steps li span {
+  min-width: 0;
 }
 
-.tip-box p {
+.help-aside {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.help-aside .kicker {
+  margin-bottom: 10px;
+}
+
+.help-aside h3 {
   margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
-.tip-box p + p {
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: 1px dashed rgba(232, 203, 158, 0.13);
+.help-aside p {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  line-height: 1.85;
 }
 
 .sheet-primary {
-  display: flex;
+  display: inline-flex;
+  align-self: flex-start;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 46px;
-  margin-top: 18px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 13px;
-  color: #231a0f;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: clamp(16px, 3vw, 30px);
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background: linear-gradient(135deg, #f0d3a3 0%, #d5ac70 55%, #c08f51 100%);
-  box-shadow: 0 10px 24px rgba(190, 140, 72, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.36);
-  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
 }
 
-.sheet-primary:not(:disabled):active {
-  transform: translateY(1px);
-  filter: brightness(0.96);
+.sheet-primary::after {
+  font-size: 16px;
+  line-height: 1;
+  content: "→";
+}
+
+.sheet-primary:hover,
+.sheet-primary:active {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .sheet-primary.small {
-  width: auto;
-  height: 44px;
   margin-top: 0;
-  padding: 0 16px;
 }
 
-.save-tip {
-  margin: 14px 0 0;
-  color: rgba(244, 234, 217, 0.7);
-  font-size: 12px;
-  line-height: 1.75;
+.sheet-primary.small::after {
+  content: none;
+}
+
+.save-grid {
+  gap: 22px;
 }
 
 .save-preview {
   display: block;
-  width: 100%;
-  max-height: 48vh;
-  max-height: 48dvh;
-  margin: 12px auto 0;
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 62vh;
+  max-height: 62dvh;
+  background: var(--plate);
   object-fit: contain;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #0b0a09;
   /* 必须允许 iOS 长按图片弹出“存储到照片”菜单 */
   -webkit-touch-callout: default;
   -webkit-user-select: auto;
   user-select: auto;
 }
 
+.save-copy {
+  align-self: start;
+}
+
+.save-tip {
+  margin: 0 0 22px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  line-height: 1.85;
+}
+
 .save-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
-  margin-top: 14px;
 }
 
 .save-actions .btn {
-  height: 44px;
+  border-bottom: 1px solid var(--ink);
 }
 
-.sheet::-webkit-scrollbar {
-  width: 5px;
+.save-actions .btn:hover,
+.save-actions .btn:active {
+  border-color: var(--accent);
 }
 
-.sheet::-webkit-scrollbar-thumb {
-  border-radius: 5px;
-  background: rgba(232, 203, 158, 0.18);
+.save-actions .sheet-primary {
+  margin-top: 4px;
 }
 
-/* ---------- 小屏 / 横屏微调 ---------- */
+/* ---------- 桌面：非对称双栏 ---------- */
 
-@media (max-width: 340px) {
-  .brush-label {
-    display: none;
-  }
-}
-
-@media (max-height: 560px) {
+@media (min-width: 960px), (min-width: 700px) and (max-height: 560px) and (orientation: landscape) {
   .app {
-    padding-top: calc(6px + env(safe-area-inset-top));
-    padding-bottom: calc(6px + env(safe-area-inset-bottom));
-  }
-
-  .stage {
-    padding: 3px 0 6px;
-  }
-
-  .controls {
-    gap: 7px;
+    display: grid;
+    grid-template-columns: minmax(250px, 0.78fr) minmax(0, 1.5fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    width: 100%;
+    max-width: 1580px;
+    column-gap: clamp(36px, 5.5vw, 96px);
+    padding-top: clamp(24px, 4vh, 48px);
+    padding-right: clamp(32px, 5vw, 72px);
+    padding-bottom: clamp(20px, 3vh, 32px);
+    padding-left: clamp(32px, 5vw, 72px);
   }
 
   .topbar {
-    min-height: 38px;
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: space-between;
+    min-height: 0;
+    gap: 28px;
   }
 
-  .seal {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
+  h1 {
+    margin-top: clamp(18px, 3vh, 32px);
+    font-size: clamp(80px, 7.6vw, 124px);
+    line-height: 0.92;
   }
 
-  .brand-text h1 {
-    font-size: 19px;
+  h1 span {
+    display: block;
+  }
+
+  .deck {
+    display: block;
+    max-width: 22em;
+    margin: clamp(22px, 4vh, 38px) 0 0;
+    color: var(--ink-soft);
+    font-family: var(--serif);
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    line-height: 1.85;
+  }
+
+  .meta {
+    padding-top: 12px;
+  }
+
+  .stage {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: flex-end;
+    justify-content: flex-end;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .stage-status {
+    margin-right: auto;
+    padding-top: clamp(8px, 3vh, 28px);
+  }
+
+  .controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(28px, 4vw, 72px);
+    margin-top: clamp(10px, 2.4vh, 26px);
+    padding-top: 0;
+  }
+
+  .action-row {
+    gap: clamp(18px, 2.2vw, 34px);
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .tool-row {
+    margin-left: auto;
+    gap: clamp(18px, 2.4vw, 36px);
+    padding-top: 0;
   }
 
   .toast {
-    bottom: calc(112px + env(safe-area-inset-bottom));
-  }
-}
-
-@media (max-height: 430px) {
-  .meta {
-    display: none;
-  }
-}
-
-@media (min-width: 600px) and (min-height: 600px) {
-  .modal {
-    align-items: center;
-    padding: 24px;
+    left: clamp(32px, 5vw, 72px);
+    bottom: calc(92px + env(safe-area-inset-bottom));
   }
 
   .sheet {
-    max-height: 84vh;
-    max-height: 84dvh;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-    border-radius: 20px;
+    padding-top: calc(34px + env(safe-area-inset-top));
+    padding-right: clamp(28px, 5vw, 72px);
+    padding-bottom: calc(38px + env(safe-area-inset-bottom));
+    padding-left: clamp(28px, 5vw, 72px);
+  }
+
+  .help-grid,
+  .save-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.72fr);
+    column-gap: clamp(28px, 5vw, 78px);
+    padding-top: clamp(20px, 4vw, 44px);
+  }
+
+  .help-grid {
+    gap: 0;
+  }
+
+  .help-aside {
+    padding-top: 0;
+    padding-left: clamp(18px, 2.6vw, 34px);
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .save-grid {
+    gap: 0;
+    align-items: start;
+  }
+
+  .save-copy {
+    padding-left: clamp(18px, 2.6vw, 34px);
+    border-left: 1px solid var(--rule);
+  }
+
+  .save-preview {
+    max-height: 64vh;
+    max-height: 64dvh;
+  }
+}
+
+/* ---------- 横屏手机：紧凑双栏 ---------- */
+
+@media (min-width: 700px) and (max-height: 560px) and (orientation: landscape) {
+  .app {
+    max-width: none;
+    column-gap: 28px;
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-right: 22px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    padding-left: 22px;
+  }
+
+  h1 {
+    margin-top: 10px;
+    font-size: clamp(46px, 6.6vw, 64px);
+    line-height: 0.95;
+  }
+
+  .deck {
+    display: none;
+  }
+
+  .meta {
+    padding-top: 8px;
+    font-size: 11px;
+  }
+
+  .controls {
+    margin-top: 6px;
+  }
+
+  .toast {
+    left: 22px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- 小屏微调 ---------- */
+
+@media (max-width: 360px) {
+  .app {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  h1 {
+    font-size: 40px;
+  }
+
+  .action-row {
+    gap: 18px;
+  }
+
+  .export-btn {
+    padding: 0 12px;
   }
 }
 
@@ -847,9 +946,12 @@ svg {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 
   .artboard.is-finale .finale-layer {
+    opacity: 1;
     animation: none;
   }
 }
@@ -862,20 +964,15 @@ svg {
 
   <div class="app" id="app">
     <header class="topbar">
-      <div class="brand">
-        <span class="seal" aria-hidden="true">刮</span>
-        <div class="brand-text">
-          <h1>刮开扎啤</h1>
-          <p class="meta" id="meta">正在装入底片…</p>
+      <div class="masthead">
+        <div class="kicker-row">
+          <span class="kicker">传统刮刮画</span>
+          <button class="text-btn help-btn" id="helpBtn" type="button" aria-label="使用说明与保存提示">玩法与保存</button>
         </div>
+        <h1><span>刮开</span><span>扎啤</span></h1>
+        <p class="deck">用指尖刮开黑色涂层。刮开超过 50%，自动揭晓完整底片。</p>
       </div>
-      <button class="icon-btn" id="helpBtn" type="button" aria-label="使用说明与保存提示">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="M9.6 9.1a2.5 2.5 0 1 1 4.2 1.8c-.9.8-1.8 1.3-1.8 2.7"/>
-          <path d="M12 16.9h.01"/>
-        </svg>
-      </button>
+      <p class="meta" id="meta">正在装入底片…</p>
     </header>
 
     <main class="stage" id="stage" aria-label="刮画区域">
@@ -884,13 +981,12 @@ svg {
         <canvas class="scratch-canvas" id="scratchCanvas" role="img" aria-label="刮画板，请在黑色涂层上用指尖或鼠标刮擦"></canvas>
         <canvas class="finale-layer" id="finaleCanvas" role="img" aria-label="极品角色：苏家大小姐" aria-hidden="true" hidden></canvas>
         <div class="artboard-loading" id="artboardLoading" aria-hidden="true">
-          <span class="spinner" aria-hidden="true"></span>
           <span id="artboardLoadingText">正在换一张底片…</span>
         </div>
       </div>
 
       <div class="stage-status" id="stageStatus" aria-live="polite">
-        <span class="spinner" id="stageSpinner" aria-hidden="true"></span>
+        <span class="sr-only" id="stageSpinner" aria-hidden="true"></span>
         <h2 class="status-title" id="stageTitle">正在准备画布</h2>
         <p class="status-text" id="stageText">正在装入底片，请稍候…</p>
         <button class="status-btn" id="stageAction" type="button" hidden>重试</button>
@@ -899,51 +995,19 @@ svg {
 
     <footer class="controls" aria-label="刮画工具">
       <div class="action-row">
-        <button class="btn switch-btn" id="switchBtn" type="button" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 7h3.5c4.5 0 6.5 10 11 10H21"/>
-            <path d="M3 17h3.5c1.2 0 2.3-.7 3.2-1.8"/>
-            <path d="M14.3 8.8C15.2 7.7 16.3 7 17.5 7H21"/>
-            <path d="m18 4 3 3-3 3"/>
-            <path d="m18 14 3 3-3 3"/>
-          </svg>
-          <span>换底片</span>
-        </button>
-        <button class="btn" id="undoBtn" type="button" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 14 4 9l5-5"/>
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
-          </svg>
-          <span>撤销</span>
-        </button>
-        <button class="btn" id="redoBtn" type="button" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 14 5-5-5-5"/>
-            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
-          </svg>
-          <span>重做</span>
-        </button>
+        <button class="btn switch-btn" id="switchBtn" type="button" disabled><span>换底片</span></button>
+        <button class="btn" id="undoBtn" type="button" disabled><span>撤销</span></button>
+        <button class="btn" id="redoBtn" type="button" disabled><span>重做</span></button>
       </div>
 
       <div class="tool-row">
         <div class="brush-picker" role="group" aria-label="画笔粗细">
-          <span class="brush-label" aria-hidden="true">画笔</span>
-          <button class="brush" type="button" data-brush="0" aria-label="细画笔" aria-pressed="false">
-            <i class="brush-dot" aria-hidden="true"></i><span>细</span>
-          </button>
-          <button class="brush" type="button" data-brush="1" aria-label="中画笔" aria-pressed="true">
-            <i class="brush-dot" aria-hidden="true"></i><span>中</span>
-          </button>
-          <button class="brush" type="button" data-brush="2" aria-label="粗画笔" aria-pressed="false">
-            <i class="brush-dot" aria-hidden="true"></i><span>粗</span>
-          </button>
+          <span class="brush-label" aria-hidden="true">笔触</span>
+          <button class="brush" type="button" data-brush="0" aria-label="细画笔" aria-pressed="false">细</button>
+          <button class="brush" type="button" data-brush="1" aria-label="中画笔" aria-pressed="true">中</button>
+          <button class="brush" type="button" data-brush="2" aria-label="粗画笔" aria-pressed="false">粗</button>
         </div>
         <button class="export-btn" id="exportBtn" type="button" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/>
-            <path d="m7 10 5 5 5-5"/>
-            <path d="M5 21h14"/>
-          </svg>
           <span id="exportLabel">保存 / 分享</span>
         </button>
       </div>
@@ -955,44 +1019,53 @@ svg {
 
   <div class="modal" id="helpModal" hidden>
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-      <div class="sheet-head">
-        <h2 id="helpTitle">怎么玩</h2>
-        <button class="close-btn" id="helpCloseX" type="button" aria-label="关闭使用说明">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18"/>
-          </svg>
-        </button>
+      <header class="sheet-head">
+        <div class="sheet-heading">
+          <p class="kicker">说明</p>
+          <h2 id="helpTitle">玩法与保存</h2>
+        </div>
+        <button class="close-btn" id="helpCloseX" type="button">关闭</button>
+      </header>
+
+      <div class="help-grid">
+        <ol class="steps">
+          <li><span>用指尖在黑色涂层上轻轻刮擦，底下的照片就会慢慢露出来；刮开超过 50% 会自动揭晓完整底片，并闪出金色标题「极品角色：苏家大小姐」。</span></li>
+          <li><span>下方可随时切换细 / 中 / 粗画笔；画错了用「撤销」「重做」多步回退，步数随底片大小自动调整。</span></li>
+          <li><span>「换底片」会随机换一张并重置涂层，不会连续出现同一张。</span></li>
+          <li><span>「保存 / 分享」按当前画面生成 JPG；手机优先调起系统分享，不支持时自动下载。</span></li>
+        </ol>
+
+        <aside class="help-aside">
+          <p class="kicker">保存</p>
+          <h3>存进相册</h3>
+          <p>手机浏览器不能绕过系统限制直接把图片写进相册。请在系统分享面板里选择“存储图像 / 保存到相册”；若只生成了下载或预览，iPhone 可长按预览图选择“存储到照片”，Android 可在“下载”里找到图片。</p>
+          <p>系统分享需要 HTTPS 站点；局域网 HTTP 地址会自动改为下载并显示预览。微信、QQ 等内置浏览器可能拦截下载，请改用 Safari 或 Chrome 打开。</p>
+        </aside>
       </div>
-      <ol class="steps">
-        <li>用指尖在黑色涂层上轻轻刮擦，底下的照片就会慢慢露出来；刮开超过 50% 会自动揭晓完整底片，并闪出金色标题「极品角色：苏家大小姐」。</li>
-        <li>下方可随时切换细 / 中 / 粗画笔；画错了用「撤销」「重做」多步回退（步数随底片大小自动调整）。</li>
-        <li>「换底片」会随机换一张并重置涂层，不会连续出现同一张。</li>
-        <li>「保存 / 分享」按当前画面生成 JPG；手机优先调起系统分享，不支持时自动下载。</li>
-      </ol>
-      <div class="tip-box">
-        <strong>保存小贴士</strong>
-        <p>手机浏览器不能绕过系统限制直接把图片写进相册。请在系统分享面板里选择“存储图像 / 保存到相册”；若只生成了下载或预览，iPhone 可长按预览图选择“存储到照片”，Android 可在“下载”里找到图片。</p>
-        <p>系统分享需要 HTTPS 站点；局域网 HTTP 地址会自动改为下载并显示预览。微信、QQ 等内置浏览器可能拦截下载，请改用 Safari 或 Chrome 打开。</p>
-      </div>
-      <button class="sheet-primary" id="helpCloseBtn" type="button">知道了，开始刮画</button>
+
+      <button class="sheet-primary" id="helpCloseBtn" type="button">回到刮画</button>
     </section>
   </div>
 
   <div class="modal" id="saveModal" hidden>
     <section class="sheet save-sheet" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
-      <div class="sheet-head">
-        <h2 id="saveTitle">保存这张刮刮画</h2>
-        <button class="close-btn" id="saveCloseX" type="button" aria-label="关闭保存预览">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18"/>
-          </svg>
-        </button>
-      </div>
-      <p class="save-tip">图片已生成，并已尝试自动下载。若没有存进相册，请长按下方图片，选择“存储到照片 / 下载图片”。</p>
-      <img class="save-preview" id="savePreview" alt="生成的刮刮画 JPG 预览">
-      <div class="save-actions">
-        <button class="btn" id="saveAgainBtn" type="button">再次下载</button>
-        <button class="sheet-primary small" id="saveCloseBtn" type="button">关闭</button>
+      <header class="sheet-head">
+        <div class="sheet-heading">
+          <p class="kicker">导出</p>
+          <h2 id="saveTitle">保存这张刮刮画</h2>
+        </div>
+        <button class="close-btn" id="saveCloseX" type="button">关闭</button>
+      </header>
+
+      <div class="save-grid">
+        <img class="save-preview" id="savePreview" alt="生成的刮刮画 JPG 预览">
+        <div class="save-copy">
+          <p class="save-tip">图片已生成，并已尝试自动下载。若没有存进相册，请长按图片，选择“存储到照片 / 下载图片”。</p>
+          <div class="save-actions">
+            <button class="btn" id="saveAgainBtn" type="button">再次下载</button>
+            <button class="sheet-primary small" id="saveCloseBtn" type="button">关闭</button>
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -1005,7 +1078,7 @@ svg {
 
   /* ============================================================
    * 刮开扎啤 · 传统刮刮画
-   * 纯前端、无依赖。底片以 Base64 内联在 index.html 中。
+   * 纯前端、无依赖。底片按构建结果从同站点 assets/ 按需加载。
    * ============================================================ */
 
   // ---------- 配置 ----------
@@ -1024,7 +1097,6 @@ svg {
   var LOAD_TIMEOUT = 12000;        // 单张底片加载超时（超时会停止继续轮询，避免长时间卡在加载页）
   var BOOT_BUDGET = 18000;         // 首次加载总时间预算
   var SWITCH_DEBOUNCE = 140;       // 换底片防抖
-  var EXPORT_BG = '#0f0d0b';       // 圆角外露出的页面底色
   var FINALE_THRESHOLD = 50;       // 刮开超过 50% 自动揭晓完整底片
   var FINALE_TEXT = '极品角色：苏家大小姐';
   var TAU = Math.PI * 2;
@@ -1340,47 +1412,6 @@ svg {
 
   // ---------- 初始涂层 ----------
 
-  function fillSpacedText(g, text, centerX, centerY, spacing) {
-    g.save();
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    var chars = Array.from(text);
-    var widths = chars.map(function (ch) { return g.measureText(ch).width; });
-    var total = widths.reduce(function (sum, w) { return sum + w; }, 0) +
-      spacing * Math.max(0, chars.length - 1);
-    var x = centerX - total / 2;
-    for (var i = 0; i < chars.length; i++) {
-      g.fillText(chars[i], x, centerY);
-      x += widths[i] + spacing;
-    }
-    g.restore();
-  }
-
-  function drawOrnamentRule(g, centerX, y, halfWidth, thickness) {
-    g.save();
-    g.strokeStyle = 'rgba(232, 199, 148, 0.24)';
-    g.fillStyle = 'rgba(232, 199, 148, 0.32)';
-    g.lineWidth = thickness;
-    g.lineCap = 'round';
-    var gap = Math.max(thickness * 3.2, halfWidth * 0.06);
-    g.beginPath();
-    g.moveTo(centerX - halfWidth, y);
-    g.lineTo(centerX - gap, y);
-    g.moveTo(centerX + gap, y);
-    g.lineTo(centerX + halfWidth, y);
-    g.stroke();
-
-    var diamond = Math.max(2, thickness * 4.4);
-    g.beginPath();
-    g.moveTo(centerX, y - diamond);
-    g.lineTo(centerX + diamond * 0.72, y);
-    g.lineTo(centerX, y + diamond);
-    g.lineTo(centerX - diamond * 0.72, y);
-    g.closePath();
-    g.fill();
-    g.restore();
-  }
-
   function drawCoating(seedIndex) {
     var W = state.width;
     var H = state.height;
@@ -1392,24 +1423,15 @@ svg {
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, W, H);
 
-    // 近黑底色，保留一点暖调
+    // 黑版：不做反光或晕影，只保留刮画材料本身的细颗粒
     ctx.fillStyle = '#0b0a09';
     ctx.fillRect(0, 0, W, H);
 
-    // 非常轻的斜向反光，让大片黑不显得死板
-    var sheen = ctx.createLinearGradient(0, 0, W, H);
-    sheen.addColorStop(0, 'rgba(255, 240, 214, 0.03)');
-    sheen.addColorStop(0.32, 'rgba(255, 240, 214, 0)');
-    sheen.addColorStop(0.68, 'rgba(255, 240, 214, 0.016)');
-    sheen.addColorStop(1, 'rgba(255, 240, 214, 0)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(0, 0, W, H);
-
-    // 少量宽刮痕/刷痕
-    var strokes = 7 + Math.round(W / 600);
+    // 少量宽刷痕，让黑版保持一点手工涂布的阻力感
+    var strokes = 5 + Math.round(W / 800);
     for (var s = 0; s < strokes; s++) {
       ctx.save();
-      ctx.globalAlpha = 0.014 + rng() * 0.02;
+      ctx.globalAlpha = 0.012 + rng() * 0.016;
       ctx.strokeStyle = rng() > 0.5 ? 'rgb(226, 200, 157)' : 'rgb(255, 255, 255)';
       ctx.lineWidth = min * (0.018 + rng() * 0.055);
       ctx.lineCap = 'round';
@@ -1425,8 +1447,8 @@ svg {
       ctx.restore();
     }
 
-    // 细微金粉 / 纸纹颗粒
-    var fleckCount = Math.min(1800, Math.round((W * H) / 1400));
+    // 稀少的纸纹颗粒
+    var fleckCount = Math.min(1200, Math.round((W * H) / 1800));
     for (var f = 0; f < fleckCount; f++) {
       var colors = ['243, 215, 165', '255, 246, 230', '201, 188, 164'];
       var color = colors[Math.floor(rng() * colors.length)];
@@ -1438,32 +1460,21 @@ svg {
       ctx.fill();
     }
 
-    // 四周轻微压暗，增加涂层厚度感
-    var vignette = ctx.createRadialGradient(W / 2, H / 2, min * 0.22, W / 2, H / 2, Math.max(W, H) * 0.7);
-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(0.72, 'rgba(0, 0, 0, 0.08)');
-    vignette.addColorStop(1, 'rgba(0, 0, 0, 0.34)');
-    ctx.fillStyle = vignette;
-    ctx.fillRect(0, 0, W, H);
-
-    // 居中的金色提示：它属于涂层，会被一起刮掉
-    var titlePx = min * 0.076;
-    var subPx = min * 0.031;
-    var titleY = H * 0.5 - subPx * 0.35;
-    var subY = H * 0.5 + subPx * 2.25;
-    var ruleHalf = min * 0.22;
-
-    drawOrnamentRule(ctx, W / 2, titleY - titlePx * 0.9, ruleHalf, Math.max(1, min * 0.0012));
-
+    // 左上角的操作提示也属于涂层，会被一起刮掉
+    var hintX = W * 0.075;
+    var hintY = H * 0.085;
+    var labelPx = Math.max(24, min * 0.03);
+    var titlePx = Math.max(40, min * 0.068);
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '500 ' + labelPx + 'px ' + SANS;
+    ctx.fillStyle = 'rgba(224, 201, 160, 0.64)';
+    ctx.fillText('刮开 50% 自动揭晓', hintX, hintY);
     ctx.font = '600 ' + titlePx + 'px ' + SERIF;
-    ctx.fillStyle = 'rgba(238, 207, 154, 0.42)';
-    fillSpacedText(ctx, '刮开这一刻', W / 2, titleY, titlePx * 0.12);
-
-    ctx.font = '400 ' + subPx + 'px ' + SANS;
-    ctx.fillStyle = 'rgba(238, 207, 154, 0.31)';
-    fillSpacedText(ctx, '用指尖轻轻刮开', W / 2, subY, subPx * 0.22);
-
-    drawOrnamentRule(ctx, W / 2, subY + subPx * 1.15, ruleHalf * 0.72, Math.max(1, min * 0.0012));
+    ctx.fillStyle = 'rgba(231, 203, 153, 0.9)';
+    ctx.fillText('用指尖刮开', hintX, hintY + labelPx * 1.55);
+    ctx.restore();
 
     ctx.restore();
   }
@@ -1488,10 +1499,6 @@ svg {
     g.save();
     g.globalAlpha = alpha;
     g.fillStyle = color;
-    if (outer > state.width * 0.012) {
-      g.shadowColor = 'rgba(255, 189, 82, 0.9)';
-      g.shadowBlur = outer * 1.1;
-    }
     drawFourPointStar(g, x, y, outer, outer * 0.18, points, rotation);
     g.fill();
     g.restore();
@@ -1510,19 +1517,19 @@ svg {
     g.clearRect(0, 0, W, H);
 
     var rng = mulberry32((((state.photoIndex + 1) * 2654435761) ^ 0x9e3779b9) >>> 0);
-    var cx = W / 2;
-    var captionY = H * 0.865;
-    var maxTextWidth = W * 0.9;
-    var fontSize = Math.min(min * 0.105, maxTextWidth / 10.4);
-    g.font = '800 ' + fontSize + 'px ' + SANS;
+    var marginX = W * 0.065;
+    var baselineY = H * 0.905;
+    var maxTextWidth = W - marginX * 2;
+    var fontSize = Math.min(min * 0.1, maxTextWidth / 10.4);
+    g.font = '700 ' + fontSize + 'px ' + SERIF;
     var measured = g.measureText(FINALE_TEXT).width;
     if (measured > maxTextWidth) {
       fontSize *= maxTextWidth / Math.max(1, measured);
-      g.font = '800 ' + fontSize + 'px ' + SANS;
+      g.font = '700 ' + fontSize + 'px ' + SERIF;
     }
 
-    var captionZoneTop = captionY - fontSize * 2.0;
-    var captionZoneBottom = captionY + fontSize * 0.95;
+    var captionZoneTop = baselineY - fontSize * 1.85;
+    var captionZoneBottom = baselineY + fontSize * 0.3;
     var inCaptionZone = function (x, y) {
       return y > captionZoneTop && y < captionZoneBottom;
     };
@@ -1533,17 +1540,9 @@ svg {
       return nx * nx + ny * ny < 1;
     };
 
-    // 标题背后的柔和暗晕：只压暗标题附近，整张底片仍然完整露出
-    var halo = g.createRadialGradient(cx, captionY, fontSize * 0.15, cx, captionY, Math.max(W * 0.58, fontSize * 5));
-    halo.addColorStop(0, 'rgba(7, 4, 2, 0.34)');
-    halo.addColorStop(0.5, 'rgba(7, 4, 2, 0.19)');
-    halo.addColorStop(1, 'rgba(7, 4, 2, 0)');
-    g.fillStyle = halo;
-    g.fillRect(0, 0, W, H);
+    var golds = ['#f4e3c0', '#e8c98f', '#d9ad62'];
 
-    var golds = ['rgb(255, 246, 220)', 'rgb(255, 223, 148)', 'rgb(255, 198, 92)'];
-
-    // 几颗固定的大星，让四个角落和上方有明确的“爆闪”亮点
+    // 金箔是揭晓效果本身，不做发光或渐变：只用平涂的金色星点
     var fixedStars = [
       [0.085, 0.12, 0.052],
       [0.91, 0.15, 0.046],
@@ -1556,7 +1555,7 @@ svg {
       var fx = fixedStars[fs][0] * W;
       var fy = fixedStars[fs][1] * H;
       if (inCaptionZone(fx, fy)) continue;
-      drawFinaleStar(g, fx, fy, min * fixedStars[fs][2], golds[fs % golds.length], 0.92, rng() * TAU, 4);
+      drawFinaleStar(g, fx, fy, min * fixedStars[fs][2], golds[fs % golds.length], 0.9, rng() * TAU, 4);
     }
 
     // 随机分布的大星、中星、小光点
@@ -1567,24 +1566,24 @@ svg {
       var lx = (0.06 + rng() * 0.88) * W;
       var ly = (0.07 + rng() * 0.6) * H;
       if (inCaptionZone(lx, ly) || inPortraitCenter(lx, ly)) continue;
-      drawFinaleStar(g, lx, ly, min * (0.018 + rng() * 0.022), golds[Math.floor(rng() * 3)], 0.7 + rng() * 0.27, rng() * TAU, 4);
+      drawFinaleStar(g, lx, ly, min * (0.018 + rng() * 0.022), golds[Math.floor(rng() * 3)], 0.72 + rng() * 0.24, rng() * TAU, 4);
       added++;
     }
 
     var medium = 0;
     attempts = 0;
-    while (medium < 26 && attempts < 220) {
+    while (medium < 24 && attempts < 220) {
       attempts++;
       var mx = (0.03 + rng() * 0.94) * W;
       var my = (0.05 + rng() * 0.7) * H;
       if (inCaptionZone(mx, my) || inPortraitCenter(mx, my)) continue;
-      drawFinaleStar(g, mx, my, min * (0.007 + rng() * 0.013), golds[Math.floor(rng() * 3)], 0.45 + rng() * 0.45, rng() * TAU, 4);
+      drawFinaleStar(g, mx, my, min * (0.007 + rng() * 0.013), golds[Math.floor(rng() * 3)], 0.5 + rng() * 0.42, rng() * TAU, 4);
       medium++;
     }
 
     var dots = 0;
     attempts = 0;
-    while (dots < 56 && attempts < 300) {
+    while (dots < 48 && attempts < 300) {
       attempts++;
       var dx = (0.015 + rng() * 0.97) * W;
       var dy = (0.02 + rng() * 0.76) * H;
@@ -1593,10 +1592,6 @@ svg {
       g.save();
       g.globalAlpha = 0.4 + rng() * 0.48;
       g.fillStyle = golds[Math.floor(rng() * 3)];
-      if (dotR > min * 0.0045) {
-        g.shadowColor = 'rgba(255, 193, 88, 0.8)';
-        g.shadowBlur = dotR * 1.3;
-      }
       g.beginPath();
       g.arc(dx, dy, dotR, 0, TAU);
       g.fill();
@@ -1604,65 +1599,17 @@ svg {
       dots++;
     }
 
-    // 标题上方的金色装饰线 + 小星
-    var ornamentY = captionY - fontSize * 1.3;
-    var half = Math.min(W * 0.29, fontSize * 2.4);
-    var gap = fontSize * 0.62;
+    // 金色加粗标题：左上起排，深色描边保证任何底图上的可读性
     g.save();
-    g.strokeStyle = 'rgba(255, 216, 139, 0.8)';
-    g.lineWidth = Math.max(1.2, min * 0.0015);
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(cx - half, ornamentY);
-    g.lineTo(cx - gap, ornamentY);
-    g.moveTo(cx + gap, ornamentY);
-    g.lineTo(cx + half, ornamentY);
-    g.stroke();
-    g.fillStyle = 'rgba(255, 227, 160, 0.95)';
-    g.shadowColor = 'rgba(255, 187, 78, 0.85)';
-    g.shadowBlur = fontSize * 0.25;
-    drawFourPointStar(g, cx, ornamentY, fontSize * 0.3, fontSize * 0.06, 4, 0);
-    g.fill();
-    g.restore();
-    drawFinaleStar(g, cx - half - fontSize * 0.22, ornamentY, fontSize * 0.1, golds[0], 1, 0, 4);
-    drawFinaleStar(g, cx + half + fontSize * 0.22, ornamentY, fontSize * 0.1, golds[0], 1, 0, 4);
-
-    // 金色加粗标题：先描深色边，再填充金色渐变并加发光
-    g.save();
-    g.font = '800 ' + fontSize + 'px ' + SANS;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
+    g.font = '700 ' + fontSize + 'px ' + SERIF;
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
     g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(28, 16, 6, 0.94)';
-    g.lineWidth = Math.max(2, fontSize * 0.115);
-    g.strokeText(FINALE_TEXT, cx, captionY);
-
-    var grad = g.createLinearGradient(0, captionY - fontSize * 0.55, 0, captionY + fontSize * 0.55);
-    grad.addColorStop(0, '#fff7d6');
-    grad.addColorStop(0.36, '#ffe19c');
-    grad.addColorStop(0.7, '#f3b956');
-    grad.addColorStop(1, '#c9862e');
-    g.fillStyle = grad;
-    g.shadowColor = 'rgba(255, 185, 72, 0.82)';
-    g.shadowBlur = fontSize * 0.22;
-    g.shadowOffsetY = fontSize * 0.04;
-    g.fillText(FINALE_TEXT, cx, captionY);
-    g.restore();
-
-    // 标题下方的收束细线
-    var underY = captionY + fontSize * 0.83;
-    g.save();
-    g.strokeStyle = 'rgba(255, 216, 139, 0.42)';
-    g.lineWidth = Math.max(1, min * 0.0011);
-    g.lineCap = 'round';
-    var halfUnder = Math.min(W * 0.26, fontSize * 1.9);
-    var gapUnder = fontSize * 0.34;
-    g.beginPath();
-    g.moveTo(cx - halfUnder, underY);
-    g.lineTo(cx - gapUnder, underY);
-    g.moveTo(cx + gapUnder, underY);
-    g.lineTo(cx + halfUnder, underY);
-    g.stroke();
+    g.strokeStyle = 'rgba(17, 13, 8, 0.9)';
+    g.lineWidth = Math.max(2, fontSize * 0.085);
+    g.strokeText(FINALE_TEXT, marginX, baselineY);
+    g.fillStyle = '#e6b75c';
+    g.fillText(FINALE_TEXT, marginX, baselineY);
     g.restore();
 
     g.restore();
@@ -2465,21 +2412,6 @@ svg {
 
   // ---------- 导出 ----------
 
-  function roundedRectPath(g, x, y, width, height, radius) {
-    var r = Math.min(radius, width / 2, height / 2);
-    g.beginPath();
-    g.moveTo(x + r, y);
-    g.lineTo(x + width - r, y);
-    g.quadraticCurveTo(x + width, y, x + width, y + r);
-    g.lineTo(x + width, y + height - r);
-    g.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-    g.lineTo(x + r, y + height);
-    g.quadraticCurveTo(x, y + height, x, y + height - r);
-    g.lineTo(x, y + r);
-    g.quadraticCurveTo(x, y, x + r, y);
-    g.closePath();
-  }
-
   function buildExportCanvas() {
     var W = state.width;
     var H = state.height;
@@ -2490,21 +2422,6 @@ svg {
     out.height = H;
     var g = out.getContext('2d');
     if (!g) throw new Error('EXPORT_CONTEXT');
-
-    // 与页面底板保持一致的圆角裁切
-    var cssRadius = parseFloat(window.getComputedStyle(els.artboard).borderTopLeftRadius) || 0;
-    var rect = canvas.getBoundingClientRect();
-    var exportScale = rect.width > 0 ? W / rect.width : 1;
-    var radius = Math.min(cssRadius * exportScale, W / 2, H / 2);
-
-    g.fillStyle = EXPORT_BG;
-    g.fillRect(0, 0, W, H);
-
-    g.save();
-    if (radius > 0.5) {
-      roundedRectPath(g, 0, 0, W, H, radius);
-      g.clip();
-    }
 
     // 底图按 contain 方式完整绘制，与 CSS object-fit: contain 一致
     g.imageSmoothingEnabled = true;
@@ -2521,7 +2438,6 @@ svg {
     // 当前刮开状态（透明处露出底图，未刮开处保持黑层）
     g.drawImage(canvas, 0, 0);
     if (state.finaleActive) g.drawImage(els.finaleCanvas, 0, 0);
-    g.restore();
 
     return out;
   }
